@@ -484,3 +484,6 @@ async function orcMontaPDF(o){
   rodape();
   return doc.output('blob');
 }
+
+/* Complemento do A pagar: empréstimos e contas correntes (arquivo sistema/emprestimos.js) */
+document.write('<script src="emprestimos.js?v=20261208"><\/script>');
