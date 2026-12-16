@@ -581,7 +581,10 @@ function acvDados(){
   let KB = null; try { KB = kBase(); } catch(e) {}
   const porChave = new Map((KB||[]).map(c => [c.chave, c]));
   const grupo = (nome, cli) => { const k = cli ? 'c:'+cli : 'n:'+acvN(nome); if (!G.has(k)) G.set(k, {k, nome, cli: cli ? porChave.get(cli) : null, it: [], ap: 0}); return G.get(k); };
-  if (A) A.i.forEach(r => { const o = {data:r[0], arq:r[1], tipo:r[2], classe:r[3], drive:r[4], prod:r[7], fonte:'Drive'}; grupo(r[5], r[6]).it.push(o); });
+  const T3 = new Map(((REM && REM.acervo3d) || []).filter(x => x.drive_origem && x.status !== 'REMOVIDO').map(x => [x.drive_origem, x]));
+  if (A) A.i.forEach(r => { const o = {data:r[0], arq:r[1], tipo:r[2], classe:r[3], drive:r[4], prod:r[7], fonte:'Drive'};
+    const t = T3.get(r[4]); if (t) { o.d3 = t; o.prod = o.prod || t.faca; }
+    grupo(r[5], r[6]).it.push(o); });
   // email: artes recebidas e aprovadas (ao vivo)
   (REM && REM.artesEmail || []).filter(a => a.status !== 'DUPLICADA' && a.cliente_sugerido).forEach(a => {
     const nm = acvN(a.cliente_sugerido);
@@ -602,7 +605,7 @@ function acvLista(){
   else if (acvF === 'ativos') X = X.filter(g => g.cli && ['em dia','passou do ciclo','poucos pedidos','pedido único'].includes(g.cli.sit) && g.cli.dias != null && g.cli.dias <= 365);
   else if (acvF === 'semcad') X = X.filter(g => !g.cli && !g.ap && g.k !== 'n:sem nome fotos');
   else if (acvF === 'fotos') X = X.filter(g => g.k === 'n:sem nome fotos' || g.k === 'n:catalogo globo renders');
-  X.sort((a,b) => (b.ap-a.ap) || ((b.cli&&b.cli.val12||0) - (a.cli&&a.cli.val12||0)) || (b.ult||'').localeCompare(a.ult||''));
+  X.sort((a,b) => (b.ap-a.ap) || (b.it.some(x=>x.d3)-a.it.some(x=>x.d3)) || ((b.cli&&b.cli.val12||0) - (a.cli&&a.cli.val12||0)) || (b.ult||'').localeCompare(a.ult||''));
   const thumb = (x, w) => x.drive ? `<img loading="lazy" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=${esc(x.drive)}&sz=w${w}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'acv-ic',textContent:'${esc((x.tipo||'').toUpperCase()||'?')}'}))">` : `<span class="acv-ic">${esc((x.tipo||'?').toUpperCase())}</span>`;
   const sitPill = (c) => !c ? '<span class="pill grey">sem cadastro achado</span>' : `<span class="pill ${c.sit==='em dia'?'ok':(c.sit==='inativo (+2 anos)'||c.sit==='sumido')?'grey':'warn'}">${esc(c.sit)}</span>`;
   if (acvSel) {
@@ -611,13 +614,13 @@ function acvLista(){
       <h3 style="margin:10px 0 2px">${esc(g.cli ? g.cli.nome : g.nome)} ${sitPill(g.cli)}</h3>
       <p class="mut" style="margin:0 0 10px">${g.cli ? `${esc(g.cli.razao||'')} · ${esc(g.cli.cidade||'')} · último pedido ${g.cli.ultimo ? dBR(g.cli.ultimo) : '—'} · ${g.cli.val12 ? 'R$ '+fmt(g.cli.val12/1000,1)+' mil em 12 meses' : 'sem compra em 12 meses'} · nome nas artes: “${esc(g.nome)}”` : 'Cliente não achado no cadastro do Start pelo nome da arte.'} · ${g.it.length} arquivo(s)</p>
       <div class="acv-grid">${g.it.map(x => { const url = x.link || (x.drive ? 'https://drive.google.com/file/d/'+x.drive+'/view' : '#');
-        return `<a class="acv-card" href="${esc(url)}" target="_blank" rel="noopener">${thumb(x, 420)}<div class="acv-tx"><b>${esc(x.arq)}</b><span>${x.data ? dBR(x.data) : ''}${x.prod ? ' · '+esc(x.prod) : ''}</span>${x.fonte==='Aprovada' ? '<span class="pill ok">✅ aprovada</span>' : x.fonte==='Email' ? '<span class="pill warn">email</span>' : ''}</div></a>`; }).join('')}</div></div>`;
+        return `<div class="acv-card"><a href="${esc(url)}" target="_blank" rel="noopener">${thumb(x.d3 ? {drive:x.d3.drive_3d, tipo:'3D'} : x, 420)}</a><div class="acv-tx"><b>${esc(x.arq)}</b>${x.d3 ? `<span>🧊 <a href="https://drive.google.com/file/d/${esc(x.d3.drive_pdf)}/view" target="_blank" rel="noopener">PDF na faca ${esc(x.d3.faca||'')}</a> · <a href="https://drive.google.com/file/d/${esc(x.d3.drive_3d)}/view" target="_blank" rel="noopener">3D</a> · <a href="${esc(url)}" target="_blank" rel="noopener">original</a></span>` : ''}<span>${x.data ? dBR(x.data) : ''}${x.prod ? ' · '+esc(x.prod) : ''}</span>${x.fonte==='Aprovada' ? '<span class="pill ok">✅ aprovada</span>' : x.fonte==='Email' ? '<span class="pill warn">email</span>' : ''}</div></div>`; }).join('')}</div></div>`;
     acvSel = null;
   }
   return `<p class="mut" style="margin:6px 0 8px">${X.length} cliente(s)/grupo(s)${q ? ' para “'+esc(acvQ)+'”' : ''}</p>
   <div class="acv-grid">${X.slice(0, acvMostra).map(g => `<div class="acv-card acv-g" data-k="${esc(g.k)}" onclick="acvSel=this.dataset.k;acvRe();document.getElementById('acvBusca').scrollIntoView({block:'start'})">
     <div class="acv-strip">${g.it.filter(x=>x.drive).slice(0,3).map(x => thumb(x, 200)).join('') || '<span class="acv-ic">sem prévia</span>'}</div>
-    <div class="acv-tx"><b>${esc(g.cli ? g.cli.nome : g.nome)}</b><span>${g.it.length} arquivo(s) · última ${g.ult ? dBR(g.ult) : '—'}</span>${sitPill(g.cli)}${g.ap ? ` <span class="pill ok">${g.ap} aprovada(s)</span>` : ''}</div></div>`).join('')}</div>
+    <div class="acv-tx"><b>${esc(g.cli ? g.cli.nome : g.nome)}</b><span>${g.it.length} arquivo(s) · última ${g.ult ? dBR(g.ult) : '—'}</span>${sitPill(g.cli)}${g.ap ? ` <span class="pill ok">${g.ap} aprovada(s)</span>` : ''}${g.it.some(x=>x.d3) ? ` <span class="pill ok">🧊 ${g.it.filter(x=>x.d3).length} em 3D</span>` : ''}</div></div>`).join('')}</div>
   ${X.length > acvMostra ? `<p style="text-align:center"><button class="btn" onclick="acvMostra+=60;acvRe()">Mostrar mais (${X.length - acvMostra} restantes)</button></p>` : ''}`;
 }
 function acvRe(){ const el = document.getElementById('acvLista'); if (el) el.innerHTML = acvLista(); }
@@ -2767,7 +2770,7 @@ async function lerAoVivo(){
   render();
 }
 /* Planilha do site (Funcionários, Contas fixas, Pagamentos) pelo porteiro */
-const SIS_ABAS = ['Funcionarios','Contas_fixas','Pagamentos','Fichas_pedido','Orcamentos','NFe_Recebidas','NFe_Parcelas','NFe_SemXML','NFe_Itens','NFe_Ignorar','NFe_Emitidas','NFe_Emitidas_Parcelas','Artes_Email','Pix_Recebidos','Nibo_Guias','Producao_fila','A_faturar'];
+const SIS_ABAS = ['Funcionarios','Contas_fixas','Pagamentos','Fichas_pedido','Orcamentos','NFe_Recebidas','NFe_Parcelas','NFe_SemXML','NFe_Itens','NFe_Ignorar','NFe_Emitidas','NFe_Emitidas_Parcelas','Artes_Email','Acervo_3D','Pix_Recebidos','Nibo_Guias','Producao_fila','A_faturar'];
 let REM = null, REM_ERRO = null;
 const objs = (t) => (!t || t.length<1) ? [] : t.slice(1).filter(r=>r[0]).map(r=>Object.fromEntries(t[0].map((k,i)=>[k, r[i]??''])));
 async function lerSis(){
@@ -2775,7 +2778,7 @@ async function lerSis(){
   try {
     const j = await api('tabelas', {abas:SIS_ABAS}); const D = j.dados;
     const pagos = {}; objs(D.Pagamentos).forEach(p => { if (p.status==='PAGO') pagos[p.id] = p; });
-    REM = { func: objs(D.Funcionarios).filter(f=>f.status!=='REMOVIDO'), contas: objs(D.Contas_fixas).filter(c=>c.status!=='REMOVIDO'), pagos, fichas: objs(D.Fichas_pedido||[]).map(fpLer), orcs: (typeof orcLer==='function') ? objs(D.Orcamentos||[]).map(orcLer) : [], nfe: objs(D.NFe_Recebidas||[]), nfeParc: objs(D.NFe_Parcelas||[]).filter(p=>p.status!=='REMOVIDO'), nfeSemXml: objs(D.NFe_SemXML||[]).filter(p=>p.status!=='RESOLVIDO'), nfeItens: objs(D.NFe_Itens||[]), emit: objs(D.NFe_Emitidas||[]), emitParc: objs(D.NFe_Emitidas_Parcelas||[]).filter(p=>p.status!=='REMOVIDO'), artesEmail: objs(D.Artes_Email||[]), pix: objs(D.Pix_Recebidos||[]), nibo: objs(D.Nibo_Guias||[]), fila: objs(D.Producao_fila||[]), afat: objs(D.A_faturar||[]), ignorar: objs(D.NFe_Ignorar||[]).filter(r=>String(r.status||'ATIVA').toUpperCase()==='ATIVA' && r.texto), lido: j.lido };
+    REM = { func: objs(D.Funcionarios).filter(f=>f.status!=='REMOVIDO'), contas: objs(D.Contas_fixas).filter(c=>c.status!=='REMOVIDO'), pagos, fichas: objs(D.Fichas_pedido||[]).map(fpLer), orcs: (typeof orcLer==='function') ? objs(D.Orcamentos||[]).map(orcLer) : [], nfe: objs(D.NFe_Recebidas||[]), nfeParc: objs(D.NFe_Parcelas||[]).filter(p=>p.status!=='REMOVIDO'), nfeSemXml: objs(D.NFe_SemXML||[]).filter(p=>p.status!=='RESOLVIDO'), nfeItens: objs(D.NFe_Itens||[]), emit: objs(D.NFe_Emitidas||[]), emitParc: objs(D.NFe_Emitidas_Parcelas||[]).filter(p=>p.status!=='REMOVIDO'), artesEmail: objs(D.Artes_Email||[]), acervo3d: objs(D.Acervo_3D||[]), pix: objs(D.Pix_Recebidos||[]), nibo: objs(D.Nibo_Guias||[]), fila: objs(D.Producao_fila||[]), afat: objs(D.A_faturar||[]), ignorar: objs(D.NFe_Ignorar||[]).filter(r=>String(r.status||'ATIVA').toUpperCase()==='ATIVA' && r.texto), lido: j.lido };
     precosDasNotas();
     REM_ERRO = null;
   } catch(e) { REM_ERRO = e.message || String(e); }
