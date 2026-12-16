@@ -618,19 +618,19 @@ function acvLista(){
       ${(() => {
         const ext = x => ((x.tipo||'') || (x.arq||'').split('.').pop() || '').toLowerCase();
         const EDIT = ['cdr','ai','eps','psd','svg','cdt'];
-        const ehEdit = x => EDIT.includes(ext(x));
-        const chave = x => { const m = (x.arq||'').match(/CFC\d{6,}/i); return m ? m[0].toUpperCase() : (x.arq||'').replace(/\.[^.]+$/,'').replace(/^\d{4}-\d{2}-\d{2}_/,'').toUpperCase(); };
-        const VER = g.it.filter(x => !ehEdit(x)), ED = g.it.filter(ehEdit);
+        const ehVet = x => /_EDITAVEL\.pdf$/i.test(x.arq||''); const ehEdit = x => EDIT.includes(ext(x)) || ehVet(x);
+        const chave = x => { const m = (x.arq||'').match(/CFC\d{6,}/i); return m ? m[0].toUpperCase() : (x.arq||'').replace(/\.[^.]+$/,'').replace(/_(EDITAVEL|APROVADA)$/i,'').replace(/^\d{4}-\d{2}-\d{2}_/,'').toUpperCase(); };
+        const VER = g.it.filter(x => !ehEdit(x)), ED = g.it.filter(ehEdit).sort((a,b) => ehVet(b)-ehVet(a) || (a.arq||'').localeCompare(b.arq||'', 'pt', {numeric:true}));
         VER.sort((a,b) => (b.fonte==='Aprovada')-(a.fonte==='Aprovada') || (!!b.d3)-(!!a.d3) || (b.data||'').localeCompare(a.data||''));
         const gemeo = x => VER.find(v => v.drive && chave(v) === chave(x) && ['jpg','jpeg','png','pdf'].includes(ext(v)));
         const card = x => { const url = x.link || (x.drive ? 'https://drive.google.com/file/d/'+x.drive+'/view' : '#');
           return `<div class="acv-card"><a href="${esc(url)}" target="_blank" rel="noopener">${thumb(x.d3 ? {drive:x.d3.drive_3d, tipo:'3D'} : x, 420)}</a><div class="acv-tx"><b>${esc(x.arq)}</b>${x.d3 ? `<span>🧊 <a href="https://drive.google.com/file/d/${esc(x.d3.drive_pdf)}/view" target="_blank" rel="noopener">PDF na faca ${esc(x.d3.faca||'')}</a> · <a href="https://drive.google.com/file/d/${esc(x.d3.drive_3d)}/view" target="_blank" rel="noopener">3D</a> · <a href="${esc(url)}" target="_blank" rel="noopener">original</a></span>` : ''}<span>${x.data ? dBR(x.data) : ''}${x.prod ? ' · '+esc(x.prod) : ''}</span>${x.fonte==='Aprovada' ? '<span class="pill ok">✅ aprovada</span>' : x.fonte==='Email' ? '<span class="pill warn">email</span>' : ''}</div></div>`; };
-        const cardEd = x => { const url = x.link || (x.drive ? 'https://drive.google.com/file/d/'+x.drive+'/view' : '#'); const gm = gemeo(x);
-          return `<div class="acv-card">${gm ? `<a href="https://drive.google.com/file/d/${esc(gm.drive)}/view" target="_blank" rel="noopener">${thumb(gm, 420)}</a>` : `<span class="acv-ic" style="height:150px;display:flex;align-items:center;justify-content:center">${esc(ext(x).toUpperCase())}</span>`}<div class="acv-tx"><b>${esc(x.arq)}</b><span>${gm ? `👁️ <a href="https://drive.google.com/file/d/${esc(gm.drive)}/view" target="_blank" rel="noopener">ver imagem</a> · ` : ''}📐 <a href="${esc(url)}" target="_blank" rel="noopener">baixar editável</a></span><span>${x.data ? dBR(x.data) : ''}</span><span class="pill grey">${ext(x)==='cdr' ? 'abre só no CorelDRAW' : 'arquivo editável'}</span></div></div>`; };
+        const cardEd = x => { const url = x.link || (x.drive ? 'https://drive.google.com/file/d/'+x.drive+'/view' : '#'); const gm = ehVet(x) ? x : gemeo(x);
+          return `<div class="acv-card">${gm ? `<a href="https://drive.google.com/file/d/${esc(gm.drive)}/view" target="_blank" rel="noopener">${thumb(gm, 420)}</a>` : `<span class="acv-ic" style="height:150px;display:flex;align-items:center;justify-content:center">${esc(ext(x).toUpperCase())}</span>`}<div class="acv-tx"><b>${esc(x.arq)}</b><span>${gm ? `👁️ <a href="https://drive.google.com/file/d/${esc(gm.drive)}/view" target="_blank" rel="noopener">ver imagem</a> · ` : ''}📐 <a href="${esc(url)}" target="_blank" rel="noopener">baixar editável</a></span><span>${x.data ? dBR(x.data) : ''}</span><span class="pill ${ehVet(x)?'ok':'grey'}">${ehVet(x) ? '✏️ PDF editável (vetor) · abre no Inkscape grátis' : ext(x)==='cdr' ? 'abre só no CorelDRAW' : 'arquivo editável'}</span></div></div>`; };
         return `<h4 style="margin:14px 0 6px">👁️ Para ver e enviar <span class="mut" style="font-weight:400">(${VER.length})</span></h4>
         <div class="acv-grid">${VER.map(card).join('') || '<span class="mut">Nenhuma imagem ou PDF ainda: só há arquivos editáveis abaixo.</span>'}</div>
         ${ED.length ? `<h4 style="margin:18px 0 2px">📐 Arquivos editáveis guardados <span class="mut" style="font-weight:400">(${ED.length})</span></h4>
-        <p class="mut" style="margin:0 0 8px;font-size:12px">Originais para alterar a arte. Os .cdr abrem só no CorelDRAW (a CFC tem). Para ver, use “ver imagem”.</p>
+        <p class="mut" style="margin:0 0 8px;font-size:12px">Para alterar a arte. <b>PDF editável</b>: cada cor numa camada, abre no Inkscape (grátis), Illustrator ou Corel. Os .cdr abrem só no CorelDRAW (a CFC tem).</p>
         <div class="acv-grid">${ED.map(cardEd).join('')}</div>` : ''}</div>`;
       })()}`;
     acvSel = null;
