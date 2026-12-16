@@ -602,9 +602,11 @@ function acvLista(){
   const L = acvDados(), q = acvN(acvQ);
   let X = L.filter(g => !q || g.busca.includes(q));
   if (acvF === 'cad') X = X.filter(g => g.cli || g.ap);
-  else if (acvF === 'ativos') X = X.filter(g => g.cli && ['em dia','passou do ciclo','poucos pedidos','pedido único'].includes(g.cli.sit) && g.cli.dias != null && g.cli.dias <= 365);
+  else if (acvF === 'ativos') X = X.filter(g => g.ap || g.cli && ['em dia','passou do ciclo','poucos pedidos','pedido único'].includes(g.cli.sit) && g.cli.dias != null && g.cli.dias <= 365);
   else if (acvF === 'semcad') X = X.filter(g => !g.cli && !g.ap && g.k !== 'n:sem nome fotos');
   else if (acvF === 'fotos') X = X.filter(g => g.k === 'n:sem nome fotos' || g.k === 'n:catalogo globo renders');
+  let aviso = '';
+  if (q && !X.length && acvF !== 'todos') { X = L.filter(g => g.busca.includes(q)); if (X.length) aviso = ' (nada neste filtro: mostrando em “Tudo”)'; }
   X.sort((a,b) => (b.ap-a.ap) || (b.it.some(x=>x.d3)-a.it.some(x=>x.d3)) || ((b.cli&&b.cli.val12||0) - (a.cli&&a.cli.val12||0)) || (b.ult||'').localeCompare(a.ult||''));
   const thumb = (x, w) => x.drive ? `<img loading="lazy" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=${esc(x.drive)}&sz=w${w}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'acv-ic',textContent:'${esc((x.tipo||'').toUpperCase()||'?')}'}))">` : `<span class="acv-ic">${esc((x.tipo||'?').toUpperCase())}</span>`;
   const sitPill = (c) => !c ? '<span class="pill grey">sem cadastro achado</span>' : `<span class="pill ${c.sit==='em dia'?'ok':(c.sit==='inativo (+2 anos)'||c.sit==='sumido')?'grey':'warn'}">${esc(c.sit)}</span>`;
@@ -617,7 +619,7 @@ function acvLista(){
         return `<div class="acv-card"><a href="${esc(url)}" target="_blank" rel="noopener">${thumb(x.d3 ? {drive:x.d3.drive_3d, tipo:'3D'} : x, 420)}</a><div class="acv-tx"><b>${esc(x.arq)}</b>${x.d3 ? `<span>🧊 <a href="https://drive.google.com/file/d/${esc(x.d3.drive_pdf)}/view" target="_blank" rel="noopener">PDF na faca ${esc(x.d3.faca||'')}</a> · <a href="https://drive.google.com/file/d/${esc(x.d3.drive_3d)}/view" target="_blank" rel="noopener">3D</a> · <a href="${esc(url)}" target="_blank" rel="noopener">original</a></span>` : ''}<span>${x.data ? dBR(x.data) : ''}${x.prod ? ' · '+esc(x.prod) : ''}</span>${x.fonte==='Aprovada' ? '<span class="pill ok">✅ aprovada</span>' : x.fonte==='Email' ? '<span class="pill warn">email</span>' : ''}</div></div>`; }).join('')}</div></div>`;
     acvSel = null;
   }
-  return `<p class="mut" style="margin:6px 0 8px">${X.length} cliente(s)/grupo(s)${q ? ' para “'+esc(acvQ)+'”' : ''}</p>
+  return `<p class="mut" style="margin:6px 0 8px">${X.length} cliente(s)/grupo(s)${q ? ' para “'+esc(acvQ)+'”' : ''}${aviso}</p>
   <div class="acv-grid">${X.slice(0, acvMostra).map(g => `<div class="acv-card acv-g" data-k="${esc(g.k)}" onclick="acvSel=this.dataset.k;acvRe();document.getElementById('acvBusca').scrollIntoView({block:'start'})">
     <div class="acv-strip">${g.it.filter(x=>x.drive).slice(0,3).map(x => thumb(x, 200)).join('') || '<span class="acv-ic">sem prévia</span>'}</div>
     <div class="acv-tx"><b>${esc(g.cli ? g.cli.nome : g.nome)}</b><span>${g.it.length} arquivo(s) · última ${g.ult ? dBR(g.ult) : '—'}</span>${sitPill(g.cli)}${g.ap ? ` <span class="pill ok">${g.ap} aprovada(s)</span>` : ''}${g.it.some(x=>x.d3) ? ` <span class="pill ok">🧊 ${g.it.filter(x=>x.d3).length} em 3D</span>` : ''}</div></div>`).join('')}</div>
