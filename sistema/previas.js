@@ -526,6 +526,7 @@
   const LIGAR = {
     'n:nacional porta talheres': 'D45462915000157',   // 17/12/2026: Nacional Porta Talheres = Bar e Restaurante Nacional
     'n:antigordura cho 33x35cm': 'D47322448000195',   // 17/12/2026: Antigordura Cho = Cho Street Food
+    'n:10x12x4': 'D38503453000103',                   // 17/12/2026: 2026-08-05_10X12X4,5.jpg = Supremo Burger CWB
   };
   function ligaManual(L) {
     let KB = null; try { KB = kBase(); } catch (e) {}
