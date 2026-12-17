@@ -459,11 +459,29 @@
       g.busca = acvN([g.nome, g.cli && g.cli.nome, g.cli && g.cli.razao, g.cli && g.cli.nomes, g.it.map(x => x.arq).join(' ')].join(' '));
     });
   }
+  // Mesmo cliente com nomes diferentes (informado pela empresa): junta as fichas e mostra os dois nomes.
+  const MESMO_CLIENTE = {
+    'c:D06273488000107': { nome: 'MAGGIORE / PASCAL', junta: ['n:maggiore faixas', 'n:maggiore fundo bandeja'] },  // 17/12/2026: Maggiore = Pascal
+  };
+  function juntaClientes(L) {
+    Object.entries(MESMO_CLIENTE).forEach(([k, cfg]) => {
+      const g = L.find(x => x.k === k); if (!g) return;
+      if (cfg.nome) g.nome = cfg.nome;
+      (cfg.junta || []).forEach(k2 => {
+        const i = L.findIndex(x => x.k === k2); if (i < 0) return;
+        g.it.push(...L[i].it); g.ap = (g.ap || 0) + (L[i].ap || 0); L.splice(i, 1);
+      });
+      g.it.sort((a, b) => (b.classe === 3) - (a.classe === 3) || (b.data || '').localeCompare(a.data || ''));
+      g.ult = g.it.reduce((m, x) => x.data > m ? x.data : m, '');
+      if (typeof acvN === 'function') g.busca = acvN([g.nome, g.cli && g.cli.nome, g.cli && g.cli.razao, g.cli && g.cli.nomes, g.it.map(x => x.arq).join(' ')].join(' '));
+    });
+  }
   if (typeof acvDados !== 'function') return;
   const original = acvDados;
   acvDados = function () {
     const novo = !ACV;
     const L = original();
+    if (novo) juntaClientes(L);
     if (novo) corrigeEmail(L);
     if (novo) {
       L.forEach(g => { g.it = g.it.filter(x => !esconder(g, x)); });
