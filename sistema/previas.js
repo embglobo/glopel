@@ -481,6 +481,7 @@
   acvDados = function () {
     const novo = !ACV;
     const L = original();
+    if (novo) L.forEach(g => g.it.forEach(x => { if (x.d3 && (!x.d3.drive_3d || x.d3.status === 'FALHOU')) delete x.d3; }));  // 3D que falhou: mostra a arte original
     if (novo) juntaClientes(L);
     if (novo) corrigeEmail(L);
     if (novo) {
