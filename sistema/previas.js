@@ -308,11 +308,137 @@
     '1ziqv9dm6PGg7j5yGiYMHea6CPlfC-mBC':'1Qrg_Dl2kvalBo15cDchqk9TJegSH94W5',
     '1zq3LS2Dthxq7c5jv84vtq9AtKoazFKM9':'1dNuf92LWQMcOsNPf5aAJa_JfImTJ73VW'
   };
+  // OCULTAR: arquivos do índice que não são artes (documentos pessoais, fichas, prints) — não aparecem no Arquivo de artes.
+  const OCULTAR = new Set([
+    '19aSAtt8kGRd46ZyZMuDGaZJtUCZMQ6Ps', // 2010-07-16 cadastro GLOBO (ficha cadastral)
+    '13biho_DJElDKi2_8ldD3hVbMgDEri7wi', // 2014-04-03 Cadastro Glopel Fornecedores (ficha cadastral)
+    '1NekKnqH6QCPFuQCCEpZSc0ZzALl6YvHW', // 2014-09-02 CADASTRO PESSOA JURÍDICA GLOPEL (ficha cadastral)
+    '1Umj5byEgnPRzvhs4zAMVuBT_CFGd8Z9f', // 2015-02-05 Embalagens Globo (formulário da fábrica)
+    '1yGg2oM0I_jglPrhYEjLQ-8TynZsAJ5ao', // 2015-11-11 mensagem erro Banco Brasil (print)
+    '1ODXfGS1ySz1f3XJVpoeJ11RFGHTGhIiH', // 2019-04-11 gustapão (foto de papel/documento)
+    '1QCr1K0dbMSE_FQSeLQR8bnQp3wct3LcQ', // 2021-04-14 rg luiz ohde (documento pessoal)
+    '1wu4UwvLAQaurCvGtMHWqSr3CnTPI2oB4', // 2021-06-09 SANTO ALIMENTO (instrumento de protesto)
+    '1YBdGa7WQlNTxTOBM_fh9GfEWoGziwL78', // 2021-10-21 MOTORISTA DILMA (documento pessoal)
+    '1qJsKEa6XntDBUE-MJ2j_WZvshZdbZ9-h', // 2021-10-21 RG DILMA (documento pessoal)
+    '1EfT6WMIi8bdd_xW_v4n0ci6ZQaDqKg-M', // 2021-10-21 cpf dilma (documento pessoal)
+    '1-KxM4J51pHNU4_qNqjR7t7tZ_Q8T64VD', // 2023-06-14 RG CARLOS OHDE (documento pessoal)
+    '1bmFypWpTV5Zlmw6VXPR0wGQAYjFFH-u2', // 2024-02-07 rg MARCELO (documento pessoal)
+    '1wTY9y7XRKpDHK71B0Lxwm7Mlp7H9Voj9', // 2024-03-20 RG MARCELO FRENTE (documento pessoal)
+    '1lISKMcBfjWgqCRlXDgfNfw2a68Bs2Sad', // 2024-03-20 RG MARCELO VERSO (documento pessoal)
+  ]);
+  // Revisão visual de 17/12/2026 (Arquivo de artes): fotos pessoais, documentos, planilhas, prints, ícones e bandeiras saem.
+  // OCULTAR_12: início (12 caracteres) do id no Drive de itens a esconder, nos grupos com nome.
+  const OCULTAR_12 = new Set([
+    '1E6Yc4xa5JAg', '1q6HG1KETDF-', '1u-RHVUyigff', '1MS5Dw7LFH7p', '1pVa-VhdP2ix', '1VfyETUpZtYd',
+    '1ut5Kt5merJS', '1vqipgbAHNrz', '1tqGey9z4V2_', '1XiG4wNhGkqy', '1PfMfvK4rMAy', '1Bv7sPrHf5pd',
+    '1NZIM1227ALW', '1rqGXEDYBobm', '1JqbVZ4DW871', '12-xI3AaC6DI', '1FK6ca6iolmC', '1YTH82ief-J_',
+    '1SiwqjyPrw1q', '1tM9zRNxFuSe', '12j767pJmy0W', '1mUP7dDVlKof', '1K_PrAlwuHdC', '19P2lo518TzQ',
+    '14cFTARYLnyU', '1jSSizezOiU4', '12Aem8yMlJO3', '1ClYgf6mmPcJ', '18BEtiGlRUVV', '1AJrGiVpBV8s',
+    '1kXAINDa9aTd', '1eWumbJloMb-', '1BqbkHcsEwjg', '1XjMP0De5gYR', '1tDoV9MSif57', '1MLn8oWoFrGj',
+    '1-xWkQ9-_lTV', '1ezMVHwMHeB4', '1iyBXxqjOPFF', '13pRkrR519-r', '1gMEqLRGFWrT', '1E5J5PEveMR0',
+    '14Ba1DXGLu8S', '1jnIpZ3NzTlA', '1TM1DMg6PrKq', '1ZGQIXmQTf9b', '1KG2lGy14kSx', '1dR7B5F6YbyK',
+    '1QvUgIUzGTXX', '1BQ9ItRcKB3-', '1zSoGnqaC0HF', '1tfs5zE1yB6j', '1ShZ8AVLUGKH', '1cPEojz38m2k',
+    '1jLvwfOrJTSH', '16L3a8XiCRdZ', '1TytWuQs-TJN', '1BgbQbJAOuhy', '1cpG7Yn9FwQn', '1FxiY1pAD8fs',
+    '1S5igGjrp2oY', '1phDVXSfwB-T', '1yQeCi7G3Zn7', '1SaoUXgXKuyY', '1Y_6hIFFbqRG', '1j_dmZ1e_Hd3',
+    '1Rspc4PxcORf', '11B58PE6l5uy', '1M_JIdicoolY', '1B_vTMB0jrI6', '1-igDl-30Up2', '1U8Jt2_SuHpG',
+    '10QJsLJ4bFkS', '1XEYKY6uGJq0', '1RKNlK7UCOLU', '1GcNVQS5pJgd', '1fkQBV5rwmdp', '1UCJ595f-sdg',
+    '1rFI8GhuLBow', '1IKKYgkKEVXF', '1I7k8hwSvFMr', '1SkJWxBd2ZlA', '1ZBSIRDmdGBn', '1rhdSIhgrz-x',
+    '1xg_VAzyloht', '1XeiZ3RGgUlb', '13YhKsusLKD6', '1dso088Yqhe7', '1_TG16zbwlqh', '1NR1Vpv1ZTRH',
+    '1Y4WBOlL3OXn', '1zzp7baOnaQM', '15NcGieelCFh', '1opO9esSePfC', '1IS1ey0PJBIY', '14zed0c094Rj',
+    '1QRJVwYx6bpo', '1ZRd_-hrxdcb', '1-133ULGjHhU', '1Ze_WEu0Pykj', '1SxhU7y2hXcz', '1HgVrbWg3mjy',
+    '1WDGXjWcch4U', '1hcusoCq4PG4', '17hsbuQg6Cyv', '1okT-JY-Ox89', '16Wu-5wO19ps', '1TwhM9Yu_dLt',
+    '1JreTU3HTwHN', '1iC1BElVc_pK', '1xRmvJOn1RDC', '1qRaUEiYEOoc', '1gTDQ2uhQxuW', '1sKm4oL_9xAL',
+    '1pNAgiFZ4ZjH', '14FqRr32497h', '1_qF2mAogx5P', '1wpNIgBElSs4', '1ISSzzLCrJwC', '1JPcwIlmIduw',
+    '1-_jxYntkYg5', '1A36ooVSLsud', '1L4c9YaIyys-', '1BYSGZhbjfrG', '1N4YuIrdoErn', '1O7sP6xms6TK',
+    '1_onuOS1zkUx', '19E0LxYOoW04', '1UmVATPft-iv', '1AyjgNy20PtQ', '1Qhiun10Bmfy', '1PUS_IGQmsPx',
+    '1OMlQy_yi8la', '1HB78QW-Rau_', '14UhtZ8Mw8s1', '1fH-lzzSwPF9', '1hE92gtK1nDc', '1hzdvNWbrVpA',
+    '1M0ywYjnU7FL', '1GRY1J_llTIe', '19r4ZKtlY4Ra', '1K9I0-8ZOpbb', '1u06tqMoDznr', '1wbv016TlhlC',
+    '1e1Bq-UEk28w', '1B6nzTIyaoD8', '1sum4S_V3HEj', '1nGdM6Qnb-JT', '1HISCrvGKyuQ', '1q-8tFCxDRFO',
+    '1WPfcMU5AxQm', '1vQgU-JozVE1', '1syjdhVPYfSa', '19eELMLQQcbX', '14SyK5nXOAYo', '1nWBV2ZwbjlA',
+    '1p_Blkf3GwQi', '1a35TAuOU4LV', '1JkSX7eGiqp7', '1kM6rmBnffA7', '1Ie9VP9He-Lf', '1hSN9F5hfUPR',
+    '1lMggZMpBMZV', '1c6PDEKID8QW', '1k-jTTkp3Thy', '1W22ykvDm6cv', '1flIMkfqPmDV', '1RUEhwUZLaEH',
+    '1OWu7yLr1iJK', '1owpvue_djpb', '1eE08FYRIgWh', '1WfougAZ29vV', '1aiMuGQ_U9Zx', '1sKLaRyVtmm7',
+    '1KtHT41wCExC', '1xd85ju1NJtu', '1GNG2J73glBq', '1tmHWYK8Nxx9', '1uSUP3ewMtTw', '1KRQ4pqQIzrh',
+    '1w0LqYYTS1oX', '1dImdCO6lSBS', '1Mu-kWKuwRh5', '1I13VfVcr0cD', '1r2uoenTyHxw', '16bfXJG9XnOP',
+    '1xiPOLgPzXTd', '1ygMrv2iltDj', '1pxuikjDY5f5', '1b7mXaqrtiU6', '1iHTqGYrfXFO', '1_MfAAuFy6QO',
+    '1pD9gox8Io3T', '1O4solRLX9fs', '1-fU7_yjIrVX', '1Bn5JHTGKexa', '1R601GRy24eJ', '1Xv2Qnbz651X',
+    '1dtJTAcAec4q', '1-EiKyLUJmlX', '1eFCIUXFRYo6', '1kokTWE0ivbd', '1Vz-51Wq4eDq', '1uVN2tm42FA-',
+    '13wUwfHA3SU7', '1egJAmulpux6', '1GjqhATP0Kof', '1gwStUa3PTXA', '1Yj-Us33Yb8I', '1XDGk1E6Bkto',
+    '1-Oy3qTYika9', '1KGJowpgVYbq', '1SZMrKK-EKhL', '1UfFtExWQI0i', '1WkQ-IuAyC-H', '1oMC33Cp1F4I',
+    '1gfpUAdsJfVc', '13PH1A3o80e0', '1JqHmFhPJo6_', '1A8fYRkW7fFC', '1fXpy0WzUZrV', '1Q7kcYm54nKt',
+    '1nOyU_Fr8hal', '1BKJC6jPAFmq', '1CdzGPTwU6jz', '1-B2b0_HAXaw', '1OOSYzJy1Eig', '1xOmFUK5I9iB',
+    '1nlYTmod85J-', '15ukvx4D5cvM', '1uNrR48bYAJz', '1M6ga0fR0n-A', '1VXo3fiIKWVR', '1KNiyouvFV9m',
+    '1CvloS3YLV_n', '1nE9l0Jikqk2', '1115mouqzZnp', '1KPnIUzyy37c', '1t_INq3qrxtz', '1_alirugVgZ8',
+    '1rFSpPeWmKys', '1JcLGOqrYJVt', '1sGsLr_Ametx', '1EogxMZEbbtR', '1ACu-YtRCRvx', '18N9KASNARFn',
+    '10Mw6E_Gqy6M', '1ULYZYyUpG6U', '12GDkS--ciqb', '1DEx_fX3ZqAx', '1AV_YiosYwWa', '1S6BL-WWWiQZ',
+    '17n6op0Jlz2k', '1TrJIpoNJao7', '1bfq2EGb0nfY', '1XlC_4FPoPbV', '16_xSQR0YAzl', '10PZyKXbS35N',
+    '1ZdL1ffl3Yc8', '1f3ThvHsofNo', '1bHxOU2vrzM8', '1c98nDXxn_33', '1B20rcotrDJT', '1zH59aXUbPm_',
+    '1AoNk8BMhBxh', '1n7WEhsOgtMO', '1JD_JuTPu9YD', '10J2EOs6onMx', '1Ui4vIS7r4Am', '1bJkzsWEaTR8',
+    '1FLUBWaS_Ndc', '1oDK0RLzYP6s', '1z9Ib7sa7e63', '1qhrIQP4rGsX', '1Ze5XkyWYkCi', '1X_c98q-OIum',
+    '1xhuU-o3fctW', '11KCgTKCN34p', '1tyuXvRGiuYw', '12cZ6CScrmqK', '1msuDylHjLV6', '1T25E6_e2uTU',
+    '17eIbcOFwvgP', '1oBRCQA11h8l', '1k0ZqX_tL0cZ', '1HFxflK6b4Mz', '1nMcCBvcplB-', '1gJwnFjjGZsG',
+    '1pTAKx7Su-4-', '1FW3wTX3PHu7', '1ew3fcN3emBT', '1uflLsSbDj0F', '1xkMl3tRjDAg', '1I2v0NrL4XWs',
+    '127KWDhZIRR-', '1ODEqTxkp869', '1BBOHzwrnkrC', '1j_04F56wkWo', '1E_VPZLsExq8', '1Z3ZE6MbUqpd',
+    '1nDvw3BBwWFm', '1c8amjKmLabS', '1yfbY4_-2hgX', '1XI2VBA1rKaq', '1RMq-gi0qvv-', '1_qM5NZwMJpa',
+    '1QH6vvge2sNl', '1z85h3Y82jDD', '1V6oK2rp_dxB', '1lly_kuVeWdU', '1wSWEwCr3_WZ', '1hofERh3PD_j',
+    '12kKVu6MXbty', '1AKVnl_yycBM', '1e69pzjOyxhW', '18-INWC9klEM', '1zz2MVmjBiDC', '1IV7a96hWYxy',
+    '1iD3nY_5Twev', '1MXknMc6blfH', '1YYQ7bPpuXOk', '1GSne0VYsWpc', '16XrtSqq9KzY', '15v7gNtS0sbY',
+    '1n6kpUAbf2r0', '1kqVOimpj--T', '1FtepWzNtzUt', '1hLcJx7pQ7KC', '17pMaYVg1p0G', '1SI2nR0lB5dV',
+    '1ZNCfbNaq32J', '1wjjbBjwfDqY', '1PCnHBNO16QA', '1uWXKVVIv9Wf', '1UAiON594RZa', '1VOsOrYOInsL',
+    '13N4XiPujMtr', '1W58lKbLoHOA', '1tXhVH2PCrd9', '1RJRZuPgmkb1', '1fj1FEWQMPxU', '1YMWPrQ0ikCQ',
+    '13hQdZjq8vaH', '1wZ7rJja71CZ', '1zIlrR0jIw2X', '1Nv0OxkkwNLP', '1Qn6qbHYvpv8', '1INtw52KfN4c',
+    '101AKIPdRzlI', '1qBucxekYq0J', '1rZ-MClAMEhI', '1fuNCD6mESFr', '10nhe4ajBYsP', '1WC5Yge5_P_H',
+    '1hSzgES_yOP1', '1TnxwOOGBFVc', '10bYdFcXrJ7K', '1gsklWJ_8AbC', '1TMJkkV4_oDA', '1lnnuVyyAcVH',
+    '1_-cQCwUZ5y-', '17hH4Z9j5fAr', '1MBQ4uu2DPCP', '1RXuo7mLBbPt', '1VRA5khCrtah', '1NVDdz1csQDd',
+    '1mDz0rwKButq', '1X5Ya8-rohmf', '1LYnoALqGdv3'
+  ]);
+  // MANTER_SEM_NOME: no grupo "Sem nome (fotos)" só ficam estas imagens (artes, padrões, fotos de embalagem) e os arquivos que não são foto.
+  const MANTER_SEM_NOME = new Set([
+    '1FX4eDKDt-7d', '1CTTVY2WNqNA', '1JBObI1uVuAs', '1omhec9iPPhr', '1rj0fTgzdMOF', '1BTDio35-4do',
+    '1sGV2nJ1Btn9', '1LEFJ3mjU3Pe', '14GGG2ZDqoWu', '1EuwmwTD0Aq_', '1Gfe2MYeJoQJ', '1tMyVzYm19dP',
+    '12lFdj4N9Fnw', '1VdndSzQwh9J', '1rgZ41n4RPqL', '1VRI9MWsawU9', '1bEKybxrCZaD', '1T7ilWsTRJCT',
+    '1o_rFV-_RO-I', '1ytPfZU_Y7jG', '1bowAX_OsA6r', '15-E4nuGg0W3', '1o_lpq4iohc7', '1vHWN7P7-o0f',
+    '1QwUeuqlzA0u', '1zMtYDxfoeu5', '1oYj0nfyGnmM', '15S46R1MNSvO', '1oX1PWAtHH7y', '1c1b4OmYfSuU',
+    '19ZqmqmAOuQs', '1Dfnx2ugoMiJ', '1cAxVP5WeVma', '1T54gmsjELea', '1hkCSkuY6Z-j', '1IyE8-VMGuXv',
+    '1rWxufwrrd6E', '1CqqNGiGalnB', '1T-vgtLv59fi', '1_u7tpLpyEFS', '1yQJq4JZLo5V', '1Ga1YQwstPXp',
+    '1HI3HDLzXRM1', '1ESTJ5jsV9JG', '1nZxYeIPW5xt', '1FsqbT4s9IP6', '1VOH071FQ5Mt', '1Nq5k-efY29B',
+    '1ugHGuZ_dlIR', '1ZUO-YMeo0vc', '1RZmwBCi6mnO', '1kq742ndV7Yt', '1oTJz0w3rqMx', '1wDF82ya7yRf',
+    '1SJ-dGuxvHmC', '1WJCiMRCDtK8', '1oMTqZJCrzdF', '1FS8Bs_OguoL', '1PKtVavNMyXE', '1KxnOG7QKwEC',
+    '1b7XqFCz_K58', '1kT_ZJF6z-lk', '1yjDeFAn06YF', '1K8BhOOgmH-D', '1uPrO8aj5Hwq', '1MUGBTPZtC5_',
+    '1xUIOUnJwb9T', '1uiwASBClhYl', '1Brz-wRiFfl8', '1iTCrZHD6YeU', '1yOzSP02zhG_', '1gnaRK54OnnV',
+    '1vT5FtTF8Vhi', '1gkvYaOnxJtZ', '1u8q3NNZtm3s', '1-1K47WCTqP7', '1PKQ5oIu_e7S', '15BWi2roIo5d',
+    '1L4XpleO9sY8', '1zB7FE93GT0Q', '1OZlDJK7iiwh', '1mKykrLrqp8p', '1htrUC8nZLW1', '1O9V4ZtpFxSj',
+    '1ZzcHZWnMpKi', '1-cd9H_eDjp4', '1CfbK0GyxSev', '1IGuKSTMxUUo', '1sNaiQMSV0Kg', '1drF-S_-2q1C',
+    '1xLdsVoaBc3a', '1r3YN56oTGpq', '1wxUv8U0BVrV', '1BURMKWjVw19', '1rCkQniCAXtU', '1D-B4IOA3iiY',
+    '1LbKCojuBznr', '1D1GLQQvpQbz', '1OgdZJbQ5fak', '16WrGKXAY3yY', '1EODQ5HXrYcl', '16CW1IBfDIU_',
+    '1iGhAqTtzIC2', '1zYnJh8HEt96', '1YXpr6njWFgp', '1AhEfzwGCKGU', '1RC4PwqKKown', '1tihN3inMVK1',
+    '1FG6-Wof2GCd', '1tesWsU9vLIw', '1a7k9UjZyg0V', '1-3hwxTwz9CO', '1MQHhc0VITb3', '11xSEFU9OvkP',
+    '1EjlnM8v7YzD', '1gdexxCWBaZ2', '1q-Ll5ppY9SB', '14qp7nK2lGXG', '1XwoYXiW-FKT', '1aFLzOAJKXtM',
+    '12dn8G-jBNT0', '1bcPz5SWJnQi', '1u1NgcMlvzDT', '1QoqwZy1O4cM', '19tgtu98gIm4', '14-P4TgfHump',
+    '15S4a_PrK06A', '1vNmddpLtkD2', '1iXQVArG0CVG', '1zd2Ia3MvIX4', '1zOd4UynUQlP', '1ioGhdMrln02',
+    '1cc5P3SH0wMs', '1eH6oMK4jUzI', '1qjC9JqtY_zO', '1zqn3SpR85wP', '1sLk5vOIICPV', '1Ypxd-Za2LzW',
+    '1Ty4wYN9PskN', '1C2FWPtsc1Fz', '1cRtHhaHuNLW', '1iGTY6gOD0MA', '14Rr_y7mi3ki', '1YOdYedXq-ZP',
+    '1kdSpIBg4WJ1', '16m9IcXJCoUm', '1geq3b5ETu2k', '1JbnGtUv7zoi', '1-n3gfV8V4_v', '1uR38yjBnNht',
+    '1ygDPKGffjI5', '1BuMEdJ8y3Kv', '1_puIv_SVdSk', '1gHT7mb10hV3', '1nz1ytMlUKbc', '1zMleP8o2t9M',
+    '1TJE8WFZ6Y6D'
+  ]);
+  const ehFoto = x => /^(jpe?g|png|bmp|gif|mp4)$/i.test(x.tipo || '');
+  const esconder = (g, x) => {
+    if (x.fonte && x.fonte !== 'Drive') return false;
+    const id = x.drive || '';
+    if (OCULTAR.has(id) || OCULTAR_12.has(id.slice(0, 12))) return true;
+    if (g.k === 'n:sem nome fotos' && ehFoto(x)) return !MANTER_SEM_NOME.has(id.slice(0, 12));
+    return false;
+  };
   if (typeof acvDados !== 'function') return;
   const original = acvDados;
   acvDados = function () {
     const novo = !ACV;
     const L = original();
+    if (novo) {
+      L.forEach(g => { g.it = g.it.filter(x => !esconder(g, x)); });
+      for (let i = L.length - 1; i >= 0; i--) if (!L[i].it.length) L.splice(i, 1);
+    }
     if (novo) L.forEach(g => {
       const extras = [];
       g.it.forEach(x => {
