@@ -511,6 +511,21 @@
     g.ult = g.it.reduce((m, x) => x.data > m ? x.data : m, '');
     g.busca = acvN([g.nome, g.cli && g.cli.nome, g.cli && g.cli.razao, g.cli && g.cli.nomes, g.it.map(x => x.arq).join(' ')].join(' '));
   }
+  // Ligações confirmadas pela empresa: grupo do arquivo de artes -> chave do cliente no cadastro.
+  const LIGAR = {
+    'n:nacional porta talheres': 'D45462915000157',   // 17/12/2026: Nacional Porta Talheres = Bar e Restaurante Nacional
+  };
+  function ligaManual(L) {
+    let KB = null; try { KB = kBase(); } catch (e) {}
+    if (!KB) return;
+    Object.entries(LIGAR).forEach(([k, chave]) => {
+      const i = L.findIndex(x => x.k === k); if (i < 0) return;
+      const g = L[i], c = KB.find(x => x.chave === chave); if (!c) return;
+      const dest = L.find(x => x.k === 'c:' + chave);
+      if (dest) { dest.it.push(...g.it); dest.ap = (dest.ap || 0) + (g.ap || 0); L.splice(i, 1); arruma(dest); }
+      else { g.cli = c; g.k = 'c:' + chave; delete g.talvez; arruma(g); }
+    });
+  }
   if (typeof acvDados !== 'function') return;
   const original = acvDados;
   acvDados = function () {
@@ -519,6 +534,7 @@
     if (novo) L.forEach(g => g.it.forEach(x => { if (x.d3 && (!x.d3.drive_3d || x.d3.status === 'FALHOU')) delete x.d3; }));  // 3D que falhou: mostra a arte original
     if (novo) juntaClientes(L);
     if (novo) achaCadastro(L);
+    if (novo) ligaManual(L);
     if (novo) corrigeEmail(L);
     if (novo) {
       L.forEach(g => { g.it = g.it.filter(x => !esconder(g, x)); });
