@@ -430,11 +430,41 @@
     if (g.k === 'n:sem nome fotos' && ehFoto(x)) return !MANTER_SEM_NOME.has(id.slice(0, 12));
     return false;
   };
+  // Artes recebidas/aprovadas por email: o sistema ligava ao cliente por pedaço de palavra
+  // ("CHO" caía em "SERGIO CACHORRO QUENTE"). Aqui o nome tem que bater como palavra inteira.
+  const palavra = (txt, nm) => (' ' + txt + ' ').includes(' ' + nm + ' ');
+  function corrigeEmail(L) {
+    if (typeof REM === 'undefined' || !REM || !REM.artesEmail || typeof acvN !== 'function') return;
+    const casa = (g, nm) => g.k !== 'n:sem nome fotos' && (palavra(acvN(g.nome), nm) ||
+      (g.cli && palavra(acvN([g.cli.nome, g.cli.razao, g.cli.nomes].join(' ')), nm)));
+    const mexidos = new Set();
+    REM.artesEmail.filter(a => a.status !== 'DUPLICADA' && a.cliente_sugerido).forEach(a => {
+      const nm = acvN(a.cliente_sugerido); if (!nm) return;
+      const ehDele = x => (x.fonte === 'Email' || x.fonte === 'Aprovada') && x.arq === a.arquivo && x.data === a.email_data;
+      const atual = L.find(g => g.it.some(ehDele));
+      if (!atual || casa(atual, nm)) return;
+      let dest = L.filter(g => casa(g, nm)).sort((x, y) => (!!y.cli) - (!!x.cli))[0];
+      if (!dest) {
+        dest = { k: 'n:' + nm, nome: a.cliente_sugerido.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()), cli: null, it: [], ap: 0 };
+        L.push(dest);
+      }
+      const it = atual.it.filter(ehDele);
+      atual.it = atual.it.filter(x => !ehDele(x)); dest.it.push(...it);
+      if (a.status === 'APROVADA') { atual.ap = Math.max(0, (atual.ap || 0) - it.length); dest.ap = (dest.ap || 0) + it.length; }
+      mexidos.add(atual); mexidos.add(dest);
+    });
+    mexidos.forEach(g => {
+      g.it.sort((a, b) => (b.classe === 3) - (a.classe === 3) || (b.data || '').localeCompare(a.data || ''));
+      g.ult = g.it.reduce((m, x) => x.data > m ? x.data : m, '');
+      g.busca = acvN([g.nome, g.cli && g.cli.nome, g.cli && g.cli.razao, g.cli && g.cli.nomes, g.it.map(x => x.arq).join(' ')].join(' '));
+    });
+  }
   if (typeof acvDados !== 'function') return;
   const original = acvDados;
   acvDados = function () {
     const novo = !ACV;
     const L = original();
+    if (novo) corrigeEmail(L);
     if (novo) {
       L.forEach(g => { g.it = g.it.filter(x => !esconder(g, x)); });
       for (let i = L.length - 1; i >= 0; i--) if (!L[i].it.length) L.splice(i, 1);
