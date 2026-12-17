@@ -476,6 +476,41 @@
       if (typeof acvN === 'function') g.busca = acvN([g.nome, g.cli && g.cli.nome, g.cli && g.cli.razao, g.cli && g.cli.nomes, g.it.map(x => x.arq).join(' ')].join(' '));
     });
   }
+  // Grupos "sem cadastro achado": procura o cliente pelo nome fantasia / razão social / outros nomes do cadastro.
+  // Nome igual (tirando palavras genéricas como padaria, bobina, bandeja) = liga direto; parecido = mostra "talvez".
+  const GENERICAS = new Set(('panificadora panif padaria confeitaria lanchonete lanches lanche restaurante cafeteria ltda me epp eireli sa ' +
+    'comercio de da do das dos e o a em com alimentos industria saco sacos kg cliche verso frente faixas faixa fundo bandeja lamina laminas ' +
+    'porta talheres talher logo logotipo ok alt bobina hamburgao envelope modelo final aprovada aprovado cor cores papel kraft branco pardo ' +
+    'antigordura impressao tb t2 ii iii mm cm x correto correta by end').split(' '));
+  const FORA_CAD = new Set(['globo', 'irani', 'errado']);
+  function achaCadastro(L) {
+    let KB = null; try { KB = kBase(); } catch (e) {}
+    if (!KB || !KB.length || typeof acvN !== 'function') return;
+    const lim = t => acvN(t).split(' ').filter(w => w && !GENERICAS.has(w) && !/^\d/.test(w)).join(' ');
+    const idx = KB.map(c => ({ c, nomes: [c.nome, c.razao, ...String(c.nomes || '').split('|')].map(lim).filter(n => n && !FORA_CAD.has(n)) }));
+    const tem = (t, p) => (' ' + t + ' ').includes(' ' + p + ' ');
+    const soltos = L.filter(g => !g.cli && g.k !== 'n:sem nome fotos' && g.k !== 'n:catalogo globo renders');
+    soltos.forEach(g => {
+      const q = lim(g.nome); if (!q) return;
+      const forte = q.split(' ').length >= 2 || q.length >= 7;
+      const exato = [...new Map(idx.filter(e => e.nomes.includes(q)).map(e => [e.c.chave, e.c])).values()];
+      if (forte && exato.length === 1) {
+        const c = exato[0], dest = L.find(x => x.k === 'c:' + c.chave);
+        if (dest && dest !== g) { dest.it.push(...g.it); dest.ap = (dest.ap || 0) + (g.ap || 0); g.it = []; g.juntado = true; arruma(dest); }
+        else { g.cli = c; g.k = 'c:' + c.chave; arruma(g); }
+        return;
+      }
+      if (q.replace(/ /g, '').length < 5) return;
+      const parecidos = [...new Map(idx.filter(e => e.nomes.some(n => tem(n, q) || (n.replace(/ /g, '').length >= 6 && tem(q, n)))).map(e => [e.c.chave, e.c])).values()];
+      if (parecidos.length && parecidos.length <= 2) g.talvez = parecidos.map(c => c.nome).join(' ou ');
+    });
+    for (let i = L.length - 1; i >= 0; i--) if (L[i].juntado) L.splice(i, 1);
+  }
+  function arruma(g) {
+    g.it.sort((a, b) => (b.classe === 3) - (a.classe === 3) || (b.data || '').localeCompare(a.data || ''));
+    g.ult = g.it.reduce((m, x) => x.data > m ? x.data : m, '');
+    g.busca = acvN([g.nome, g.cli && g.cli.nome, g.cli && g.cli.razao, g.cli && g.cli.nomes, g.it.map(x => x.arq).join(' ')].join(' '));
+  }
   if (typeof acvDados !== 'function') return;
   const original = acvDados;
   acvDados = function () {
@@ -483,6 +518,7 @@
     const L = original();
     if (novo) L.forEach(g => g.it.forEach(x => { if (x.d3 && (!x.d3.drive_3d || x.d3.status === 'FALHOU')) delete x.d3; }));  // 3D que falhou: mostra a arte original
     if (novo) juntaClientes(L);
+    if (novo) achaCadastro(L);
     if (novo) corrigeEmail(L);
     if (novo) {
       L.forEach(g => { g.it = g.it.filter(x => !esconder(g, x)); });
@@ -519,6 +555,24 @@
     });
   }
   const obs = new MutationObserver(() => { if (document.querySelector('.acv-det')) ordena(); });
+  const liga = () => obs.observe(document.body, { childList: true, subtree: true });
+  if (document.body) liga(); else document.addEventListener('DOMContentLoaded', liga);
+})();
+
+// Cartões "sem cadastro achado" com nome parecido no cadastro: mostra o palpite.
+(function () {
+  function dicas() {
+    if (typeof ACV === 'undefined' || !ACV) return;
+    document.querySelectorAll('.acv-card.acv-g[data-k]').forEach(card => {
+      if (card.querySelector('.acv-talvez')) return;
+      const g = ACV.find(x => x.k === card.dataset.k); if (!g || g.cli || !g.talvez) return;
+      const sp = document.createElement('div'); sp.className = 'acv-talvez';
+      sp.style.cssText = 'font-size:12px;color:#8a6d00;margin-top:4px';
+      sp.textContent = 'talvez no cadastro: ' + g.talvez;
+      (card.querySelector('.acv-tx') || card).appendChild(sp);
+    });
+  }
+  const obs = new MutationObserver(() => { if (document.querySelector('.acv-card.acv-g')) dicas(); });
   const liga = () => obs.observe(document.body, { childList: true, subtree: true });
   if (document.body) liga(); else document.addEventListener('DOMContentLoaded', liga);
 })();
