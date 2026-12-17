@@ -487,3 +487,6 @@ async function orcMontaPDF(o){
 
 /* Complemento do A pagar: empréstimos e contas correntes (arquivo sistema/emprestimos.js) */
 document.write('<script src="emprestimos.js?v=20261208"><\/script>');
+
+/* Prévias (imagens) das artes que só existiam em .cdr/.ai — Arquivo de artes (arquivo sistema/previas.js) */
+document.write('<script src="previas.js?v=20261217"><\/script>');
