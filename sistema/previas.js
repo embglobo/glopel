@@ -325,6 +325,17 @@
     '1bmFypWpTV5Zlmw6VXPR0wGQAYjFFH-u2', // 2024-02-07 rg MARCELO (documento pessoal)
     '1wTY9y7XRKpDHK71B0Lxwm7Mlp7H9Voj9', // 2024-03-20 RG MARCELO FRENTE (documento pessoal)
     '1lISKMcBfjWgqCRlXDgfNfw2a68Bs2Sad', // 2024-03-20 RG MARCELO VERSO (documento pessoal)
+    // revisão dos PDFs e páginas salvas (17/12/2026): boletos, tabelas, documentos
+    '1yEWf4O1lnEm8xG5zOYAT5TrKcbnz0b3q', // 2016-03-24 32575594.pdf (boleto/documento)
+    '1_YT7KLI_cFfyfUZRC2QLGRikGbMmEVpx', // 2012-09-13 REUS 13.10.pdf (boleto)
+    '1bGJQV5THRUNcTcgGepXh3a029Q9OE--D', // 2012-09-13 SAN JOSE 13.10.pdf (boleto)
+    '1grKeP6OetjMQNOnIcQta_uG07UB3Ug9d', // 2012-09-18 rico 18.10.pdf (boleto)
+    '1eI2QAEGgVIMB1c5Td5Sglm-C56Dh8QGf', // 2013-01-14 CONF. CHAMPAGNAT 06.07.10.pdf (tabela/documento)
+    '10P9DwV8_e8QL1SeYbEQ3icCQ2CGxPq2i', // 2013-01-14 CONF. CHAMPAGNAT 17.06.10.pdf (tabela/documento)
+    '1nMgzru8QL93uPjunM4hFrD1ZlaQLvX_S', // 2013-01-14 VIKING 30 ANOS 07.07.10.pdf (tabela/documento)
+    '13zwASOJCAQo2TmjlbufUTxj2pYLLZsrT', // 2015-05-14 figaros.html (página salva)
+    '16juINnC_DAo271MZeHZtbjrJpH0_bDw3', // 2015-07-28 arquivo temporário (documento)
+    '10nM8Va3nkqAMLS2bX2WyJoDLZHFYPpEH', // 2018-04-10 PANTONE 381 C zapata.html (página salva)
   ]);
   // Revisão visual de 17/12/2026 (Arquivo de artes): fotos pessoais, documentos, planilhas, prints, ícones e bandeiras saem.
   // OCULTAR_12: início (12 caracteres) do id no Drive de itens a esconder, nos grupos com nome.
