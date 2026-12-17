@@ -501,3 +501,23 @@
   };
   ACV = null;
 })();
+
+// Ficha do cliente no Arquivo de artes: cartões em ordem de data, do mais recente para o mais antigo (17/12/2026).
+(function () {
+  const chaveData = c => {
+    const t = (c.querySelector('.acv-tx') || c).textContent;
+    let m = t.match(/(\d{2})\/(\d{2})\/(\d{4})/); if (m) return m[3] + m[2] + m[1];
+    m = t.match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + m[2] + m[3] : '';
+  };
+  function ordena() {
+    document.querySelectorAll('.acv-det .acv-grid').forEach(grid => {
+      const cards = [...grid.children].filter(c => c.classList.contains('acv-card'));
+      const certo = cards.slice().sort((a, b) => chaveData(b).localeCompare(chaveData(a)));
+      if (certo.every((c, i) => c === cards[i])) return;   // já está em ordem: não mexe (evita laço)
+      certo.forEach(c => grid.appendChild(c));
+    });
+  }
+  const obs = new MutationObserver(() => { if (document.querySelector('.acv-det')) ordena(); });
+  const liga = () => obs.observe(document.body, { childList: true, subtree: true });
+  if (document.body) liga(); else document.addEventListener('DOMContentLoaded', liga);
+})();
