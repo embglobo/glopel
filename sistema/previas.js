@@ -528,6 +528,25 @@
     'n:antigordura cho 33x35cm': 'D47322448000195',   // 17/12/2026: Antigordura Cho = Cho Street Food
     'n:10x12x4': 'D38503453000103',                   // 17/12/2026: 2026-08-05_10X12X4,5.jpg = Supremo Burger CWB
   };
+  // Arquivo solto ligado a um cliente (informado pela empresa): id do Drive (12 primeiros caracteres) -> chave do cliente no cadastro.
+  const ARQ_CLIENTE = {
+    '1xUIOUnJwb9T': 'D23519502000129',   // 18/12/2026: 2018-01-30_1 (2) (1).jpg = Jhow Burger (Curitiba)
+  };
+  function ligaArquivos(L) {
+    let KB = null; try { KB = kBase(); } catch (e) {}
+    if (!KB) return;
+    const mexidos = new Set();
+    Object.entries(ARQ_CLIENTE).forEach(([id, chave]) => {
+      const c = KB.find(x => x.chave === chave); if (!c) return;
+      const g = L.find(x => x.it.some(y => (y.drive || '').slice(0, 12) === id)); if (!g || g.k === 'c:' + chave) return;
+      const it = g.it.filter(y => (y.drive || '').slice(0, 12) === id);
+      g.it = g.it.filter(y => (y.drive || '').slice(0, 12) !== id);
+      let dest = L.find(x => x.k === 'c:' + chave);
+      if (!dest) { dest = { k: 'c:' + chave, nome: c.nome, cli: c, it: [], ap: 0 }; L.push(dest); }
+      dest.it.push(...it); mexidos.add(g); mexidos.add(dest);
+    });
+    mexidos.forEach(arruma);
+  }
   function ligaManual(L) {
     let KB = null; try { KB = kBase(); } catch (e) {}
     if (!KB) return;
@@ -548,6 +567,7 @@
     if (novo) juntaClientes(L);
     if (novo) achaCadastro(L);
     if (novo) ligaManual(L);
+    if (novo) ligaArquivos(L);
     if (novo) corrigeEmail(L);
     if (novo) {
       L.forEach(g => { g.it = g.it.filter(x => !esconder(g, x)); });
