@@ -527,6 +527,7 @@
     'n:nacional porta talheres': 'D45462915000157',   // 17/12/2026: Nacional Porta Talheres = Bar e Restaurante Nacional
     'n:antigordura cho 33x35cm': 'D47322448000195',   // 17/12/2026: Antigordura Cho = Cho Street Food
     'n:10x12x4': 'D38503453000103',                   // 17/12/2026: 2026-08-05_10X12X4,5.jpg = Supremo Burger CWB
+    'n:zapata delivery': 'D05952923000167',          // 18/12/2026: Zapata Delivery = ficha Zapata (Estação Aguiar, onde estão as artes Zapata)
   };
   // Arquivo solto ligado a um cliente (informado pela empresa): id do Drive (12 primeiros caracteres) -> chave do cliente no cadastro.
   const ARQ_CLIENTE = {
@@ -537,6 +538,19 @@
     '1PKtVavNMyXE': 'D14473006000190',   // 18/12/2026: 2019-10-28_IMG-20191017-WA0003.jpg = Rock'n Grill
     '1FS8Bs_OguoL': 'D18111636000176',   // 18/12/2026: 2019-11-25_..._BUTECO_DO_FOG_O_40x40 (1).jpg = Buteco do Fogão
     '16yku9qznEeJ': 'D05952923000167',   // 18/12/2026: 2025-06-17_ZAPATA BURRITOS - 35x33,5 - CFC2506040759 (2).jpg = Zapata (ficha com as artes Zapata)
+    '1nFbjUMG_gW-': 'D47926835000130',   // 18/12/2026: 2023-10-06_PAPAPÃO - 5KG - BRANCO (1).jpg = Papa Pão (Indústria Papa Pão, Hauer)
+    '1BNMvEhszQP7': 'D47926835000130',   // 18/12/2026: 2023-10-06_PAPAPÃO - 5KG - PARDO.jpg = Papa Pão (mesma pasta da branca)
+    '1S8YATAHnGw0': 'D30658852000131',   // 18/12/2026: 2023-09-21_arte sacos fritas 10x17 aprovada.jpeg = Brazuca Burger
+    '1CDXrUv--mZ0': 'D85001550000188',   // 18/12/2026: 2014-10-14_saco_fritas_-_Aprovado(1).jpg = Au Au (rede; ficha Au Au Muller)
+    '1-ifJybGZV6-': 'D42856169000198',   // 18/12/2026: 2023-08-29_The Dripper Saquinho.jpg = The Dripper Coffee Club
+    '17taWHLN-RiY': 'D33420059000198',   // 18/12/2026: 2023-07-26_CAFÉ BISTRO porta talheres kraft.jpg = Braziliano Café & Bistrô
+    '1AT6dqCQILqn': 'D12980624000100',   // 18/12/2026: 2023-08-10_arabis arte bandeja.jpg = Arabis
+    '1Cp9ynT8bzQD': 'D12980624000100',   // 18/12/2026: 2024-05-07_papel bandeja 2024.jpeg = Arabis
+    '1Sa1hHuv-62N': 'D46165800000163',   // 18/12/2026: 2023-06-06_essesn porta talheres.jpeg = Essen Biergarten
+    '15EpUP0VYCo8': 'D03404473000142',   // 18/12/2026: 2023-06-15_NOLA PORTA TALHERES 2021.jpg = Nola
+    '1KdOkXzVZD4G': 'D55044535000156',   // 18/12/2026: 2023-10-23_INNON - DONA JULIA - PORTA TALHERES ESTREITO.jpg = Dona Júlia
+    '1pG5jkI2X4k_': 'D55044535000156',   // 18/12/2026: 2023-10-24_INNON - DONA JULIA - PORTA TALHERES ESTREITO (1).jpg = Dona Júlia
+    '1Ly4zVLnW-x8': 'D28832132000107',   // 18/12/2026: 2020-01-07_17.12.2019 papel bandeja 1 (1).jpg = Crocodilus (ficha Crocodilos Camboriú)
     '1SJ-dGuxvHmC': { nome: 'Orçamento Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 20x20 (1).jpeg — só orçamento, guardar p/ nova tentativa de venda
     '1WJCiMRCDtK8': { nome: 'Orçamento Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 40x40.jpeg — só orçamento, guardar p/ nova tentativa de venda
   };
