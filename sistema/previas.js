@@ -536,6 +536,7 @@
     '1b7XqFCz_K58': 'NPASTEL E CIA',     // 18/12/2026: 2019-08-29_IMG-20190826-WA0007.jpg = Pastel & Cia
     '1PKtVavNMyXE': 'D14473006000190',   // 18/12/2026: 2019-10-28_IMG-20191017-WA0003.jpg = Rock'n Grill
     '1FS8Bs_OguoL': 'D18111636000176',   // 18/12/2026: 2019-11-25_..._BUTECO_DO_FOG_O_40x40 (1).jpg = Buteco do Fogão
+    '16yku9qznEeJ': 'D05952923000167',   // 18/12/2026: 2025-06-17_ZAPATA BURRITOS - 35x33,5 - CFC2506040759 (2).jpg = Zapata (ficha com as artes Zapata)
     '1SJ-dGuxvHmC': { nome: 'Orçamento Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 20x20 (1).jpeg — só orçamento, guardar p/ nova tentativa de venda
     '1WJCiMRCDtK8': { nome: 'Orçamento Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 40x40.jpeg — só orçamento, guardar p/ nova tentativa de venda
   };
