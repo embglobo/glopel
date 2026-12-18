@@ -531,18 +531,28 @@
   // Arquivo solto ligado a um cliente (informado pela empresa): id do Drive (12 primeiros caracteres) -> chave do cliente no cadastro.
   const ARQ_CLIENTE = {
     '1xUIOUnJwb9T': 'D23519502000129',   // 18/12/2026: 2018-01-30_1 (2) (1).jpg = Jhow Burger (Curitiba)
+    '1uiwASBClhYl': 'D06273488000107',   // 18/12/2026: 2018-01-17_AP_01 (1).jpg = Pascal (Maggiore)
+    '1Brz-wRiFfl8': 'D27649434000173',   // 18/12/2026: 2017-11-17_image001 (5).jpg = Oven (ficha Oven Barigui)
+    '1b7XqFCz_K58': 'NPASTEL E CIA',     // 18/12/2026: 2019-08-29_IMG-20190826-WA0007.jpg = Pastel & Cia
+    '1PKtVavNMyXE': 'D14473006000190',   // 18/12/2026: 2019-10-28_IMG-20191017-WA0003.jpg = Rock'n Grill
+    '1FS8Bs_OguoL': 'D18111636000176',   // 18/12/2026: 2019-11-25_..._BUTECO_DO_FOG_O_40x40 (1).jpg = Buteco do Fogão
+    '1SJ-dGuxvHmC': { nome: 'Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 20x20 (1).jpeg (não está no cadastro)
+    '1WJCiMRCDtK8': { nome: 'Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 40x40.jpeg (não está no cadastro)
   };
   function ligaArquivos(L) {
     let KB = null; try { KB = kBase(); } catch (e) {}
     if (!KB) return;
     const mexidos = new Set();
-    Object.entries(ARQ_CLIENTE).forEach(([id, chave]) => {
-      const c = KB.find(x => x.chave === chave); if (!c) return;
-      const g = L.find(x => x.it.some(y => (y.drive || '').slice(0, 12) === id)); if (!g || g.k === 'c:' + chave) return;
+    Object.entries(ARQ_CLIENTE).forEach(([id, v]) => {
+      // v = chave do cliente no cadastro, ou { nome } para cliente que ainda não está no cadastro
+      const c = typeof v === 'string' ? KB.find(x => x.chave === v) : null;
+      if (typeof v === 'string' && !c) return;
+      const k = c ? 'c:' + v : 'n:' + acvN(v.nome);
+      const g = L.find(x => x.it.some(y => (y.drive || '').slice(0, 12) === id)); if (!g || g.k === k) return;
       const it = g.it.filter(y => (y.drive || '').slice(0, 12) === id);
       g.it = g.it.filter(y => (y.drive || '').slice(0, 12) !== id);
-      let dest = L.find(x => x.k === 'c:' + chave);
-      if (!dest) { dest = { k: 'c:' + chave, nome: c.nome, cli: c, it: [], ap: 0 }; L.push(dest); }
+      let dest = L.find(x => x.k === k);
+      if (!dest) { dest = { k, nome: c ? c.nome : v.nome, cli: c, it: [], ap: 0 }; L.push(dest); }
       dest.it.push(...it); mexidos.add(g); mexidos.add(dest);
     });
     mexidos.forEach(arruma);
