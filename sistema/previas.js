@@ -590,7 +590,7 @@
       const g = L[i], c = KB.find(x => x.chave === chave); if (!c) return;
       const dest = L.find(x => x.k === 'c:' + chave);
       if (dest) { dest.it.push(...g.it); dest.ap = (dest.ap || 0) + (g.ap || 0); L.splice(i, 1); arruma(dest); }
-      else { g.cli = c; g.k = 'c:' + chave; delete g.talvez; arruma(g); }
+      else { g.cli = c; g.k = 'c:' + chave; g.nome = c.nome; delete g.talvez; arruma(g); }   // nome da ficha = nome do cadastro
     });
   }
   if (typeof acvDados !== 'function') return;
