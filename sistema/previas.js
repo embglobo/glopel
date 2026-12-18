@@ -528,6 +528,11 @@
     'n:nacional porta talheres': 'D45462915000157',   // 17/12/2026: Nacional Porta Talheres = Bar e Restaurante Nacional
     'n:antigordura cho 33x35cm': 'D47322448000195',   // 17/12/2026: Antigordura Cho = Cho Street Food
     'n:10x12x4': 'D38503453000103',                   // 17/12/2026: 2026-08-05_10X12X4,5.jpg = Supremo Burger CWB
+    'n:cha': 'D04610078000189',                         // 18/12/2026: Chá e Arte (7,5 kg 2025 e arte 2006)
+    'n:cha endereco': 'D04610078000189',                // 18/12/2026: Chá e Arte (arte com endereço 2006)
+    'n:cha grande': 'D04610078000189',                  // 18/12/2026: Chá e Arte (Chá e Arte grande 2006)
+    'n:cha cliche': 'D04610078000189',                  // 18/12/2026: Chá e Arte (clichê 2006)
+    'n:cha verso em': 'D04610078000189',                // 18/12/2026: Chá e Arte (verso em pé 2007)
     'n:zapata delivery': 'D05952923000167',          // 18/12/2026: Zapata Delivery = ficha Zapata (Estação Aguiar, onde estão as artes Zapata)
   };
   // Arquivo solto ligado a um cliente (informado pela empresa): id do Drive (12 primeiros caracteres) -> chave do cliente no cadastro.
