@@ -554,6 +554,7 @@
     '1Ly4zVLnW-x8': 'D28832132000107',   // 18/12/2026: 2020-01-07_17.12.2019 papel bandeja 1 (1).jpg = Crocodilus (ficha Crocodilos Camboriú)
     '1T4O4IBgj1dS': 'D04857888000134',   // 18/12/2026: 2023-01-13_bobinas 40cm.jpeg = Oriente Árabe
     '1nj7cRdrUCQr': 'D58431320000186',   // 18/12/2026: 2026-05-26_ChatGPT Image 26 de mai. 16_37_07.png = Prupell
+    '1K3rbwKv7ece': 'D58431320000186',   // 18/12/2026: 2026-05-26_ChatGPT Image 26 de mai. 16_37_40.png = Prupell (variação da 16_37_07)
     '1WddSk0UfuJE': 'D50028253000141',   // 18/12/2026: 2024-01-17_DAVILA - FECHADO COM SANFONA - 2 KG.jpg = D'Avila Panificadora
     '1SJ-dGuxvHmC': { nome: 'Orçamento Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 20x20 (1).jpeg — só orçamento, guardar p/ nova tentativa de venda
     '1WJCiMRCDtK8': { nome: 'Orçamento Porto Kaetê Hotel' },   // 18/12/2026: 2021-06-18_arte aprovada 40x40.jpeg — só orçamento, guardar p/ nova tentativa de venda
